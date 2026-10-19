@@ -1,0 +1,554 @@
+/* ===== 接入工作台（对齐 v2 /access 页面） ===== */
+.nt-access {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-color: #1b1b1b;
+    color: #d4d4d4;
+    font-size: 13px;
+}
+
+/* ---- 顶部 ---- */
+.nt-access-header {
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    background-color: #313131;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nt-access-header .nt-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.nt-access-header .nt-logo img {
+    width: 20px;
+    height: 20px;
+}
+
+.nt-access-header .nt-spacer {
+    flex: 1;
+}
+
+/* ---- 主体 ---- */
+.nt-access-body {
+    flex: 1;
+    min-height: 0;
+}
+
+.nt-icon-btn {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #b5b5b5;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+
+.nt-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.nt-icon-btn.nt-active {
+    color: #fff;
+}
+
+/* ---- 分栏拖拽条 ---- */
+.nt-resize-handle {
+    width: 3px;
+    background-color: rgba(255, 255, 255, 0.06);
+    transition: background-color .15s;
+    position: relative;
+}
+
+.nt-resize-handle:hover,
+.nt-resize-handle[data-resize-handle-state="drag"] {
+    background-color: #1668dc;
+}
+
+/* ===== 左侧资产树 ===== */
+.nt-sidebar {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #202020;
+    overflow: hidden;
+}
+
+.nt-sidebar-search {
+    padding: 8px;
+    flex-shrink: 0;
+}
+
+.nt-sidebar-search .ant-input-affix-wrapper {
+    background-color: #2b2b2b;
+    border-color: #3a3a3a;
+    color: #ddd;
+}
+
+.nt-sidebar-search .ant-input-affix-wrapper input.ant-input {
+    background-color: transparent;
+    color: #ddd;
+}
+
+.nt-sidebar-search .ant-input-affix-wrapper input.ant-input::placeholder {
+    color: #6f6f6f;
+}
+
+.nt-sidebar-search .ant-input-affix-wrapper:hover,
+.nt-sidebar-search .ant-input-affix-wrapper-focused {
+    border-color: #1668dc;
+}
+
+.nt-sidebar-search .anticon {
+    color: #8b8b8b;
+}
+
+.nt-sidebar-tree {
+    flex: 1;
+    overflow: auto;
+    padding: 0 4px 8px 4px;
+}
+
+/* antd Tree 暗色覆写 */
+.nt-sidebar-tree .ant-tree {
+    background: transparent;
+    color: #cfcfcf;
+    font-size: 13px;
+}
+
+.nt-sidebar-tree .ant-tree .ant-tree-node-content-wrapper {
+    color: #cfcfcf;
+    border-radius: 4px;
+    transition: background-color .15s;
+}
+
+.nt-sidebar-tree .ant-tree .ant-tree-node-content-wrapper:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nt-sidebar-tree .ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
+    background-color: rgba(22, 104, 220, 0.35);
+    color: #fff;
+}
+
+.nt-sidebar-tree .ant-tree-switcher {
+    color: #8b8b8b;
+    background: transparent;
+}
+
+.nt-sidebar-tree .ant-tree-treenode {
+    padding-bottom: 1px;
+    width: 100%;
+}
+
+.nt-sidebar-tree .ant-tree-node-content-wrapper {
+    flex: 1;
+    overflow: hidden;
+}
+
+.nt-asset-node {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+}
+
+.nt-asset-node .nt-asset-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nt-asset-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.nt-asset-dot.nt-online {
+    background-color: #49aa19;
+}
+
+.nt-asset-dot.nt-offline {
+    background-color: #d32029;
+}
+
+.nt-group-node {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #9a9a9a;
+}
+
+.nt-group-count {
+    color: #6f6f6f;
+    font-size: 12px;
+}
+
+.nt-sidebar-empty {
+    padding: 24px 12px;
+    text-align: center;
+    color: #6f6f6f;
+}
+
+/* ===== 右侧标签页 ===== */
+.nt-tabs {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #1b1b1b;
+    overflow: hidden;
+}
+
+.nt-tabbar {
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: stretch;
+    background-color: #252525;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.nt-tabbar::-webkit-scrollbar {
+    height: 0;
+}
+
+.nt-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    max-width: 220px;
+    min-width: 110px;
+    color: #a8a8a8;
+    cursor: pointer;
+    user-select: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    background-color: #252525;
+    transition: background-color .15s, color .15s;
+    flex-shrink: 0;
+}
+
+.nt-tab:hover {
+    background-color: #2e2e2e;
+    color: #ddd;
+}
+
+.nt-tab.nt-tab-active {
+    background-color: #1b1b1b;
+    color: #fff;
+}
+
+.nt-tab-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nt-tab-close {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity .15s, background-color .15s;
+}
+
+.nt-tab:hover .nt-tab-close,
+.nt-tab.nt-tab-active .nt-tab-close {
+    opacity: 1;
+}
+
+.nt-tab-close:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.nt-tab-status {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.nt-tab-status.nt-connecting {
+    background-color: #d89614;
+}
+
+.nt-tab-status.nt-connected {
+    background-color: #49aa19;
+}
+
+.nt-tab-status.nt-closed {
+    background-color: #7a7a7a;
+}
+
+.nt-tab-status.nt-error {
+    background-color: #d32029;
+}
+
+/* 标签内容区：非激活标签用 visibility 隐藏，保持 DOM 与连接存活 */
+.nt-tab-content {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+}
+
+.nt-tab-pane {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.nt-tab-pane.nt-hidden {
+    visibility: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.nt-tab-pane.nt-shown {
+    visibility: visible;
+    z-index: 1;
+}
+
+.nt-tabs-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #5f5f5f;
+}
+
+/* ===== 终端 ===== */
+.nt-terminal-wrapper {
+    width: 100%;
+    height: 100%;
+    background-color: #1b1b1b;
+    position: relative;
+}
+
+.nt-terminal {
+    width: calc(100% - 48px);
+    height: 100%;
+    overflow: hidden;
+}
+
+.nt-terminal-toolbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding-top: 12px;
+    background-color: #202124;
+    border-left: 1px solid #3a3a3a;
+    z-index: 1001;
+}
+
+.nt-terminal-tool {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e6e6e6;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.nt-terminal-tool:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nt-terminal-ping {
+    position: absolute;
+    top: 8px;
+    right: 56px;
+    padding: 4px 10px;
+    background-color: #0a0a0a;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 1001;
+}
+
+.nt-terminal-search {
+    position: absolute;
+    top: 48px;
+    right: 56px;
+    width: 240px;
+    z-index: 1001;
+}
+
+/* 右键菜单暗色 */
+.nt-dark-menu.ant-dropdown-menu {
+    background-color: #2b2b2b;
+}
+
+.nt-dark-menu.ant-dropdown-menu .ant-dropdown-menu-item {
+    color: #d4d4d4;
+}
+
+.nt-dark-menu.ant-dropdown-menu .ant-dropdown-menu-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nt-dark-menu.ant-dropdown-menu .ant-dropdown-menu-item-divider {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 刷新按钮旋转动画 */
+@keyframes nt-spin-kf {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.nt-spin {
+    animation: nt-spin-kf 0.9s linear infinite;
+}
+
+/* 树的展开箭头跟随展开状态旋转 */
+.nt-sidebar-tree .ant-tree-switcher .ant-tree-switcher-icon,
+.nt-sidebar-tree .ant-tree-switcher svg {
+    transition: transform .2s;
+}
+
+.nt-sidebar-tree .ant-tree-switcher_close svg {
+    transform: rotate(-90deg);
+}
+
+
+/* ===== 系统设置 / 主题设置 ===== */
+.nt-settings {
+    height: 100%;
+    overflow: auto;
+    padding: 24px 26px;
+    color: #d4d4d4;
+    background: #1b1b1b;
+}
+
+.nt-settings h2 {
+    color: #e6e6e6;
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+.nt-settings-section {
+    margin-bottom: 20px;
+}
+
+.nt-settings-section-title {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.nt-settings-card {
+    padding: 20px 22px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.nt-settings-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.nt-settings-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nt-settings-row label > span {
+    color: #ff4d4f;
+    display: none;
+}
+
+.nt-settings .ant-checkbox-wrapper,
+.nt-settings .ant-select,
+.nt-settings .ant-input {
+    color: #d4d4d4;
+}
+
+.nt-settings .ant-select-selector,
+.nt-settings .ant-input {
+    background: #141414 !important;
+    border-color: #3a3a3a !important;
+}
+
+.nt-settings .ant-select-arrow {
+    color: #888;
+}
+
+.nt-settings-preview {
+    width: 100%;
+    margin: 0;
+    padding: 18px 22px;
+    border-radius: 4px;
+    overflow: auto;
+}
+
+.nt-theme-grid {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.nt-theme-item {
+    width: 160px;
+    cursor: pointer;
+    padding: 8px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.nt-theme-item.active {
+    border-color: #1890ff;
+}
+
+.nt-theme-swatch {
+    height: 70px;
+    margin-bottom: 6px;
+    padding: 10px;
+    border-radius: 4px;
+    text-align: left;
+    font-family: monospace;
+    border: 1px solid #333;
+}

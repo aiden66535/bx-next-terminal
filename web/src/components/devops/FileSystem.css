@@ -1,0 +1,202 @@
+.dode {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -o-user-select: none;
+    -ms-user-select: none;
+}
+
+@-webkit-keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.popup {
+    -webkit-animation-name: fadeIn;
+    animation-name: fadeIn;
+    animation-duration: 0.4s;
+    background-clip: padding-box;
+    background-color: #fff;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    left: 0;
+    list-style-type: none;
+    margin: 0;
+    outline: none;
+    padding: 0;
+    position: fixed;
+    text-align: left;
+    top: 0;
+    overflow: hidden;
+    -webkit-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+.popup li {
+    clear: both;
+    /*color: rgba(0, 0, 0, 0.65);*/
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 22px;
+    margin: 0;
+    padding: 5px 12px;
+    transition: all .3s;
+    white-space: nowrap;
+    -webkit-transition: all .3s;
+}
+
+.popup li:hover {
+    background-color: #e6f7ff;
+}
+
+.popup li > i {
+    margin-right: 8px;
+}
+
+.fs-header {
+    align-items: center;
+    position: relative;
+    display: flex;
+}
+
+.fs-header-left{
+    flex: 1 1 0;
+}
+
+.fs-header-right{
+    text-align: right;
+    margin-left: 10px;
+}
+
+.fs-header-right-item {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    height: 100%;
+}
+
+/* ===== 暗色（终端内文件管理） ===== */
+.nt-dark-drawer .ant-drawer-content,
+.nt-dark-drawer .ant-drawer-header {
+    background: #1b1b1b;
+    border-bottom-color: #333;
+}
+
+.nt-dark-drawer .ant-drawer-title,
+.nt-dark-drawer .ant-drawer-close {
+    color: #e6e6e6;
+}
+
+.nt-dark-drawer .ant-drawer-body {
+    padding: 16px;
+}
+
+.fs-dark {
+    color: #d4d4d4;
+}
+
+.fs-dark-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.fs-dark-path {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.fs-dark-btn {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #3a3a3a;
+    border-radius: 6px;
+    color: #e6e6e6;
+    cursor: pointer;
+}
+
+.fs-dark-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.fs-dark-btn.disabled {
+    color: #666;
+    cursor: not-allowed;
+    background: none;
+}
+
+.fs-dark .ant-input {
+    background: #141414;
+    border-color: #3a3a3a;
+    color: #e6e6e6;
+}
+
+.fs-dark .ant-table,
+.fs-dark .ant-table-thead > tr > th,
+.fs-dark .ant-table-tbody > tr > td {
+    background: transparent;
+    color: #d4d4d4;
+    border-bottom-color: #2a2a2a;
+}
+
+.fs-dark .ant-table-thead > tr > th {
+    color: #e6e6e6;
+}
+
+.fs-dark .ant-table-tbody > tr:hover > td {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.fs-dark .ant-table-tbody > tr.ant-table-row-selected > td {
+    background: rgba(24, 144, 255, 0.15);
+}
+
+.fs-dark .ant-checkbox-inner {
+    background: transparent;
+    border-color: #555;
+}
+
+.fs-dark .ant-checkbox-checked .ant-checkbox-inner {
+    background: #1890ff;
+    border-color: #1890ff;
+}
+
+.fs-dark .ant-table-column-sorter {
+    color: #777;
+}
+
+.fs-dark-ctx {
+    position: fixed;
+    z-index: 2000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .popup {
+    background-color: #1f1f1f;
+}
+
+html[data-theme="dark"] .popup li:hover {
+    background-color: #111d2c;
+}
