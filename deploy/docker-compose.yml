@@ -1,0 +1,17 @@
+# 线上部署用。镜像里不含任何密钥、数据库或配置，这些都放在服务器上，通过下面的挂载提供。
+# 使用前：在同目录准备 config.yml（见 README.md）。
+services:
+  next-terminal:
+    image: yourname/next-terminal:latest
+    container_name: next-terminal
+    restart: unless-stopped
+    ports:
+      # 只绑定本机，由前面的 Nginx / Caddy 做 HTTPS 反代；不要把 8088 直接暴露到公网
+      - "127.0.0.1:8088:8088"
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      # 数据库、录屏、SQL 审计备份（data/audit-backup）都在这个目录，务必持久化和定期备份
+      - ./data:/usr/local/next-terminal/data
+      # 配置文件（含加密密钥），只读挂载
+      - ./config.yml:/usr/local/next-terminal/config.yml:ro

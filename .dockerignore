@@ -3,3 +3,6 @@ data
 logs
 playground
 web/node_modules/
+config.yml
+deploy
+docs

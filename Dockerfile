@@ -35,7 +35,6 @@ WORKDIR /usr/local/next-terminal
 RUN touch config.yml
 
 COPY --from=builder /app/next-terminal ./
-COPY --from=builder /app/LICENSE ./
 
 EXPOSE $SERVER_PORT $SSHD_PORT
 

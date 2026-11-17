@@ -1,0 +1,20 @@
+# 1Panel 用：容器加入 1Panel 的内部网络，不发布任何端口；由 1Panel 的网站（OpenResty）反向代理到 next-terminal:8088。
+# 使用前：
+#   1. 把下面两处 /opt/next-terminal 换成你在服务器上放文件的目录，里面放好 config.yml（含加密密钥）
+#   2. 确认网络名：docker network ls，里面应有 1panel-network；名字不同就改最后一段
+services:
+  next-terminal:
+    image: yourname/next-terminal:latest
+    container_name: next-terminal
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - /opt/next-terminal/data:/usr/local/next-terminal/data
+      - /opt/next-terminal/config.yml:/usr/local/next-terminal/config.yml:ro
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true

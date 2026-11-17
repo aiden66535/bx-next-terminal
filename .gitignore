@@ -28,3 +28,9 @@ web/build
 /server/resource/*.html
 /server/resource/*.json
 /server/resource/*.ico
+
+# 生产配置（含加密密钥）
+deploy/config.yml
+
+# 本地 go build . 产生的二进制
+/next-terminal
