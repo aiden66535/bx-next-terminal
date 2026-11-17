@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"next-terminal/server/common"
 	"next-terminal/server/common/maps"
 	"strconv"
@@ -18,10 +19,67 @@ import (
 
 type AccessGatewayApi struct{}
 
-func (api AccessGatewayApi) AccessGatewayCreateEndpoint(c echo.Context) error {
-	var item model.AccessGateway
-	if err := c.Bind(&item); err != nil {
+// accessGatewayRequest 在网关字段之外多接收一个 fromAssetId：
+// 指定后由服务端直接从该资产复制主机、端口和凭据，凭据不经过浏览器。
+type accessGatewayRequest struct {
+	model.AccessGateway
+	FromAssetId string `json:"fromAssetId"`
+}
+
+// applyAssetToGateway 把资产（或资产引用的授权凭证）的连接信息复制进网关。
+// 请求里已经填写的 ip / 端口 / 用户名 / 名称优先，没填的才用资产的；凭据一律取自资产。
+func applyAssetToGateway(item *model.AccessGateway, assetId string) error {
+	asset, err := service.AssetService.FindByIdAndDecrypt(context.TODO(), assetId)
+	if err != nil {
 		return err
+	}
+	if asset.Protocol != "ssh" {
+		return fmt.Errorf("只能选择 SSH 协议的资产作为网关")
+	}
+	username, password, privateKey, passphrase := asset.Username, asset.Password, asset.PrivateKey, asset.Passphrase
+	accountType := "password"
+	if asset.AccountType == "credential" {
+		credential, err := service.CredentialService.FindByIdAndDecrypt(context.TODO(), asset.CredentialId)
+		if err != nil {
+			return fmt.Errorf("资产引用的授权凭证不存在：%w", err)
+		}
+		username, password, privateKey, passphrase = credential.Username, credential.Password, credential.PrivateKey, credential.Passphrase
+		if credential.Type == "private-key" {
+			accountType = "private-key"
+		}
+	} else if privateKey != "" && privateKey != "-" {
+		accountType = "private-key"
+	}
+	if accountType == "password" {
+		privateKey, passphrase = "", ""
+	}
+	if item.Name == "" {
+		item.Name = asset.Name
+	}
+	if item.IP == "" {
+		item.IP = asset.IP
+	}
+	if item.Port == 0 {
+		item.Port = asset.Port
+	}
+	if item.Username == "" {
+		item.Username = username
+	}
+	item.AccountType = accountType
+	item.Password, item.PrivateKey, item.Passphrase = password, privateKey, passphrase
+	return nil
+}
+
+func (api AccessGatewayApi) AccessGatewayCreateEndpoint(c echo.Context) error {
+	var req accessGatewayRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	item := req.AccessGateway
+	if req.FromAssetId != "" {
+		if err := applyAssetToGateway(&item, req.FromAssetId); err != nil {
+			return Fail(c, -1, err.Error())
+		}
 	}
 
 	item.ID = utils.UUID()
@@ -80,9 +138,15 @@ func (api AccessGatewayApi) AccessGatewayPagingEndpoint(c echo.Context) error {
 func (api AccessGatewayApi) AccessGatewayUpdateEndpoint(c echo.Context) error {
 	id := c.Param("id")
 
-	var item model.AccessGateway
-	if err := c.Bind(&item); err != nil {
+	var req accessGatewayRequest
+	if err := c.Bind(&req); err != nil {
 		return err
+	}
+	item := req.AccessGateway
+	if req.FromAssetId != "" {
+		if err := applyAssetToGateway(&item, req.FromAssetId); err != nil {
+			return Fail(c, -1, err.Error())
+		}
 	}
 
 	if err := repository.GatewayRepository.UpdateById(context.TODO(), &item, id); err != nil {

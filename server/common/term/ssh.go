@@ -56,7 +56,26 @@ func NewSshClientWithHostKey(ip string, port int, username, password, privateKey
 	}
 
 	addr := fmt.Sprintf("%s:%d", ip, port)
-	return ssh.Dial("tcp", addr, config)
+	return dialSshWithHandshakeTimeout(addr, config)
+}
+
+// sshHandshakeTimeout SSH 握手（含认证）的最长时间。
+// ssh.Dial 的 Timeout 只管 TCP 建连，对方收下连接却不响应时会一直卡住。
+const sshHandshakeTimeout = 15 * time.Second
+
+func dialSshWithHandshakeTimeout(addr string, config *ssh.ClientConfig) (*ssh.Client, error) {
+	conn, err := net.DialTimeout("tcp", addr, config.Timeout)
+	if err != nil {
+		return nil, err
+	}
+	_ = conn.SetDeadline(time.Now().Add(sshHandshakeTimeout))
+	c, chans, reqs, err := ssh.NewClientConn(conn, addr, config)
+	if err != nil {
+		_ = conn.Close()
+		return nil, err
+	}
+	_ = conn.SetDeadline(time.Time{})
+	return ssh.NewClient(c, chans, reqs), nil
 }
 
 func NewSshClientUseSocks(ip string, port int, username, password, privateKey, passphrase string, socksProxyHost, socksProxyPort, socksProxyUsername, socksProxyPassword string) (*ssh.Client, error) {

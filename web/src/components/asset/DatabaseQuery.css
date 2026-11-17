@@ -43,7 +43,9 @@
 .db-query-side {
     width: 260px;
     flex: none;
-    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     padding: 8px;
     border-radius: 8px;
     background: #fff;
@@ -64,8 +66,41 @@
     overflow: hidden;
 }
 
+.db-query-resizer {
+    height: 8px;
+    margin: 2px 0;
+    cursor: row-resize;
+    position: relative;
+}
+
+.db-query-resizer::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 40px;
+    height: 2px;
+    margin-left: -20px;
+    border-radius: 1px;
+    background: #d9d9d9;
+}
+
+.db-query-resizer:hover::after {
+    background: #1890ff;
+}
+
+/* 拖动时避免选中文字、被编辑器抢走鼠标事件 */
+body.db-query-resizing {
+    cursor: row-resize;
+    user-select: none;
+}
+
+body.db-query-resizing .db-query-editor {
+    pointer-events: none;
+}
+
 .db-query-actions {
-    margin: 12px 0;
+    margin: 4px 0 12px;
 }
 
 .db-query-meta {
@@ -107,4 +142,72 @@ html[data-theme="dark"] .db-query-head {
     color: inherit;
     font-family: Menlo, Monaco, Consolas, monospace;
     font-size: 12px;
+}
+
+.db-query-tree {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.db-query-tree .ant-tree-treenode {
+    width: max-content;
+    min-width: 100%;
+}
+
+.db-query-tree .ant-tree-node-content-wrapper,
+.db-query-tree .ant-tree-title {
+    white-space: nowrap;
+}
+
+.db-query-search {
+    flex: none;
+    margin-top: 8px;
+}
+
+.db-query-search-tip {
+    padding: 4px 8px;
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.45);
+}
+
+.db-query-mark {
+    padding: 0;
+    background: #ffe58f;
+    color: inherit;
+}
+
+html[data-theme="dark"] .db-query-search-tip {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme="dark"] .db-query-mark {
+    background: #614700;
+    color: #ffe58f;
+}
+
+html[data-theme="dark"] .db-query-resizer::after {
+    background: #424242;
+}
+
+.db-query-th {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.db-query-th-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.db-query-th-caret {
+    font-size: 10px;
+    opacity: 0.45;
+}
+
+.db-query-th:hover .db-query-th-caret {
+    opacity: 1;
 }

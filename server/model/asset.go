@@ -43,6 +43,9 @@ type AssetForPage struct {
 	Tags           string          `json:"tags"`
 	Owner          string          `json:"owner"`
 	OwnerName      string          `json:"ownerName"`
+	// 接入的网关；GatewayName 为空表示直连
+	AccessGatewayId string `json:"accessGatewayId"`
+	GatewayName     string `json:"gatewayName"`
 }
 
 func (r *Asset) TableName() string {

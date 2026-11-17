@@ -4,15 +4,18 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"next-terminal/server/common/nt"
 	"path"
 	"strconv"
+	"time"
 
 	"next-terminal/server/common/guacamole"
 	"next-terminal/server/common/term"
 	"next-terminal/server/config"
 	"next-terminal/server/dto"
 	"next-terminal/server/global/session"
+	"next-terminal/server/log"
 	"next-terminal/server/model"
 	"next-terminal/server/repository"
 	"next-terminal/server/service"
@@ -66,19 +69,32 @@ func (api WebTerminalApi) SshEndpoint(c echo.Context) error {
 		port       = s.Port
 	)
 
+	// 连接各阶段的进度写到终端里（灰色），卡在哪一步一眼就能看出来；同时记服务端日志
+	target := fmt.Sprintf("%s:%d", ip, port)
+	connectStart := time.Now()
+	progress := func(text string) {
+		log.Info("终端连接 会话=" + sessionId + " 目标=" + target + "：" + text)
+		_ = WriteMessage(ws, dto.NewMessage(Data, "\x1b[90m"+text+"\x1b[0m\r\n"))
+	}
+
 	if s.AccessGatewayId != "" && s.AccessGatewayId != "-" {
 		g, err := service.GatewayService.GetGatewayById(s.AccessGatewayId)
 		if err != nil {
 			return WriteMessage(ws, dto.NewMessage(Closed, "获取接入网关失败："+err.Error()))
 		}
 
+		progress(fmt.Sprintf("[1/3] 正在连接接入网关 %s:%d ...", g.IP, g.Port))
 		defer g.CloseSshTunnel(s.ID)
 		exposedIP, exposedPort, err := g.OpenSshTunnel(s.ID, ip, port)
 		if err != nil {
 			return WriteMessage(ws, dto.NewMessage(Closed, "创建隧道失败："+err.Error()))
 		}
+		progress(fmt.Sprintf("[1/3] 接入网关已就绪，可以到达目标 %s（%d ms）", target, time.Since(connectStart).Milliseconds()))
 		ip = exposedIP
 		port = exposedPort
+		progress(fmt.Sprintf("[2/3] 正在通过网关连接并认证目标 %s ...", target))
+	} else {
+		progress(fmt.Sprintf("[1/2] 正在直连并认证目标 %s ...", target))
 	}
 
 	recording := ""
@@ -106,7 +122,8 @@ func (api WebTerminalApi) SshEndpoint(c echo.Context) error {
 	}
 
 	if err != nil {
-		return WriteMessage(ws, dto.NewMessage(Closed, "创建SSH客户端失败："+err.Error()))
+		log.Error("终端连接失败 会话=" + sessionId + " 目标=" + target + "：" + err.Error())
+		return WriteMessage(ws, dto.NewMessage(Closed, fmt.Sprintf("创建SSH客户端失败（目标 %s，已耗时 %d ms）：%s", target, time.Since(connectStart).Milliseconds(), err.Error())))
 	}
 
 	if err := nextTerminal.RequestPty(xterm, rows, cols); err != nil {

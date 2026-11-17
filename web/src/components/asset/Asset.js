@@ -128,6 +128,21 @@ const Asset = () => {
                 return `${record['ip'] + ':' + record['port']}`;
             }
         }, {
+            title: '网关',
+            dataIndex: 'gatewayName',
+            key: 'gatewayName',
+            hideInSearch: true,
+            render: (text, record) => {
+                if (record['gatewayName']) {
+                    return <Tooltip title='通过接入网关连接'><Tag color='blue'>{record['gatewayName']}</Tag></Tooltip>;
+                }
+                // 引用了网关但网关已被删除
+                if (record['accessGatewayId']) {
+                    return <Tag color='warning'>网关已删除</Tag>;
+                }
+                return <span style={{opacity: 0.55}}>直连</span>;
+            }
+        }, {
             title: '标签',
             dataIndex: 'tags',
             key: 'tags',
