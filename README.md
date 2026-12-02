@@ -110,4 +110,4 @@ location / {
 
 ## 致谢与许可
 
-感谢 [dushixiang](https://github.com/dushixiang) 开源的 Next Terminal。上游代码的版权归原作者所有，使用与分发请遵循上游的开源许可条款。
+感谢 [dushixiang](https://github.com/dushixiang) 开源的 Next Terminal，上游代码版权归原作者所有。本项目沿用上游 v1.3.9 的 [GNU AGPL-3.0](LICENSE) 许可证；修改后对外分发或通过网络提供服务时，须按该协议公开对应源码。
