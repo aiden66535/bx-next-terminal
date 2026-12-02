@@ -2,7 +2,7 @@
 # 使用前：在同目录准备 config.yml（见 README.md）。
 services:
   next-terminal:
-    image: yourname/next-terminal:latest
+    image: ${NT_IMAGE:-yourname/next-terminal:latest}
     container_name: next-terminal
     restart: unless-stopped
     ports:

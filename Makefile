@@ -7,6 +7,8 @@
 
 DOCKER_USER ?=
 IMAGE_NAME  ?= next-terminal
+# 个人变量可写在不提交的 make.local 里
+-include make.local
 PLATFORM    ?= linux/amd64
 VERSION     ?= $(shell date +%Y%m%d)-$(shell git rev-parse --short HEAD 2>/dev/null || echo nogit)
 IMAGE       := $(DOCKER_USER)/$(IMAGE_NAME)

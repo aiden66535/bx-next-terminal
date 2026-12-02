@@ -4,7 +4,7 @@
 #   2. 确认网络名：docker network ls，里面应有 1panel-network；名字不同就改最后一段
 services:
   next-terminal:
-    image: yourname/next-terminal:latest
+    image: ${NT_IMAGE:-yourname/next-terminal:latest}
     container_name: next-terminal
     restart: unless-stopped
     environment:
