@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"sync"
 	"time"
 
 	"next-terminal/server/log"
@@ -12,14 +13,16 @@ import (
 )
 
 type Tunnel struct {
-	id                string // 唯一标识
-	localHost         string // 本地监听地址
-	localPort         int    // 本地端口
-	remoteHost        string // 远程连接地址
-	remotePort        int    // 远程端口
-	listener          net.Listener
-	localConnections  []net.Conn
-	remoteConnections []net.Conn
+	id         string // 唯一标识
+	localHost  string // 本地监听地址
+	localPort  int    // 本地端口
+	remoteHost string // 远程连接地址
+	remotePort int    // 远程端口
+	listener   net.Listener
+
+	mutex  sync.Mutex
+	conns  map[net.Conn]struct{} // 还没关闭的本地连接和转发通道
+	closed bool
 }
 
 func (r *Tunnel) Open(sshClient *ssh.Client) {
@@ -29,21 +32,59 @@ func (r *Tunnel) Open(sshClient *ssh.Client) {
 		if err != nil {
 			return
 		}
-		r.localConnections = append(r.localConnections, localConn)
+		if !r.track(localConn) {
+			return
+		}
 
 		remoteAddr := fmt.Sprintf("%s:%d", r.remoteHost, r.remotePort)
 		remoteConn, err := dialViaSsh(sshClient, remoteAddr, tunnelDialTimeout)
 		if err != nil {
 			// 必须关掉已接受的本地连接，否则终端的 SSH 握手会一直等下去，既不报错也不结束
-			_ = localConn.Close()
+			r.release(localConn)
 			log.Error("接入网关隧道转发失败 " + remoteAddr + "：" + err.Error())
 			continue
 		}
-		r.remoteConnections = append(r.remoteConnections, remoteConn)
+		// 拨号期间隧道可能已经被关闭，这时 track 会直接关掉刚建好的通道
+		if !r.track(remoteConn) {
+			return
+		}
 
-		go copyConn(localConn, remoteConn)
-		go copyConn(remoteConn, localConn)
+		// 任一方向结束就把两端都关掉，否则网关上的转发通道会一直占着句柄
+		go r.pipe(localConn, remoteConn, localConn, remoteConn)
+		go r.pipe(remoteConn, localConn, localConn, remoteConn)
 	}
+}
+
+// track 登记连接；隧道已关闭时直接关掉它并返回 false
+func (r *Tunnel) track(conn net.Conn) bool {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+	if r.closed {
+		_ = conn.Close()
+		return false
+	}
+	if r.conns == nil {
+		r.conns = make(map[net.Conn]struct{})
+	}
+	r.conns[conn] = struct{}{}
+	return true
+}
+
+// release 关闭并移除连接
+func (r *Tunnel) release(conns ...net.Conn) {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+	for _, conn := range conns {
+		if _, ok := r.conns[conn]; ok {
+			delete(r.conns, conn)
+			_ = conn.Close()
+		}
+	}
+}
+
+func (r *Tunnel) pipe(writer, reader, localConn, remoteConn net.Conn) {
+	_, _ = io.Copy(writer, reader)
+	r.release(localConn, remoteConn)
 }
 
 // tunnelDialTimeout 从网关去连目标的最长等待时间
@@ -75,17 +116,12 @@ func dialViaSsh(sshClient *ssh.Client, addr string, timeout time.Duration) (net.
 }
 
 func (r *Tunnel) Close() {
-	for i := range r.localConnections {
-		_ = r.localConnections[i].Close()
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+	r.closed = true
+	for conn := range r.conns {
+		_ = conn.Close()
 	}
-	r.localConnections = nil
-	for i := range r.remoteConnections {
-		_ = r.remoteConnections[i].Close()
-	}
-	r.remoteConnections = nil
+	r.conns = nil
 	_ = r.listener.Close()
-}
-
-func copyConn(writer, reader net.Conn) {
-	_, _ = io.Copy(writer, reader)
 }
